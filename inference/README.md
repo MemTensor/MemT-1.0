@@ -81,6 +81,8 @@ sh start_memt_flash.sh /models/MemT-1.0-Flash \
   --port 30001 --state-directory /data/memt-state
 ```
 
+For a four-GPU Flash deployment, set `CUDA_VISIBLE_DEVICES=0,1,2,3` and pass `--tp-size 4 --ep 4 --dp-size 4`. Pass the native `--disable-custom-all-reduce` flag when the deployment requires it.
+
 ### Example script settings
 
 | Setting | Nano | Flash |
@@ -136,8 +138,6 @@ Nano requires DP attention to be disabled. Flash enables DP attention and requir
 | `MEMT_PYTHON` | Python executable used by the startup scripts; default `python`. |
 | `MEMT_PORT` | Startup script port; default `30000`. |
 | `MEMT_STATE_DIRECTORY` | Startup script snapshot directory; default `./memt-state`. |
-| `MEMT_TP_SIZE` / `MEMT_EP_SIZE` / `MEMT_DP_SIZE` | Parallel layout used by the startup script; defaults are listed above. Flash needs attention TP equal to 1, so TP, EP and DP move together; a layout that does not match `CUDA_VISIBLE_DEVICES` fails during NCCL init. |
-| `MEMT_CUSTOM_ALL_REDUCE_DISABLED` | Non-empty appends `--disable-custom-all-reduce`. It is not appended by default: whether it is faster depends on device count, interconnect and message size, so it is not a universal win. |
 | `MEMT_API_KEY` | API key read by the CLI and supplied examples, sent as `Authorization: Bearer ...`. This does not configure the server's API key. |
 | `SGLANG_ENABLE_REQUEST_HEADER_OVERRIDES` | Must remain disabled; enabling it is rejected at startup. |
 | `MEMT_EXPERIMENT_METADATA_CACHE` | Reuse token/slot metadata across memory layers; default `1`. |
@@ -151,6 +151,8 @@ Nano requires DP attention to be disabled. Flash enables DP attention and requir
 | `MEMT_EXPERIMENT_REQUIRE_NATIVE_KV_CAPACITY` | Fail startup when native KV capacity is clipped below the requested value; default `0`. |
 | `MEMT_EXPERIMENT_PREFILL_OVERLAP` / `MEMT_EXPERIMENT_DECODE_OVERLAP` | Native phase overlap (experimental); default `0`. |
 | `MEMT_EXPERIMENT_QUERY_CHUNKS` | Chunk queries (experimental); requires a positive `--chunked-prefill-size` that is a whole multiple of the native page size. Both scripts leave the value at `-1`, so it must be supplied on the command line (later flags win). DP attention divides it by `dp_size` before validation, so a 2048 budget on DP4 must be passed as 8192. 2048 per rank is the validated minimum; a smaller budget is accepted with a warning. A query longer than the budget is split, and a split query is not bitwise equal to an unsplit one at any budget. Default `0`. |
+| `MEMT_EXPERIMENT_COMMIT_CHUNK_POLICY` | Continuous commit policy, either `atomic` (default), `global` or `tail`. Non-atomic policies require `MEMT_EXPERIMENT_QUERY_CHUNKS=1` and serialized FCFS scheduling. `tail` preserves complete write events, but fragment forwards can still produce a different snapshot from `atomic`. |
+| `MEMT_EXPERIMENT_PARTIAL_MAX_CHUNK_TOKENS` | Optional per-rank upper bound for one continuous-commit fragment. `0` uses the native budget alone. With `tail`, a positive value must be at least the checkpoint write-event size. |
 | `MEMT_EXPERIMENT_QUERY_COALESCE_MS` | Wait up to this many ms (at most 10) to batch queries at idle boundaries (experimental); default `0` (off). |
 | `MEMT_EXPERIMENT_QUERY_COALESCE_REQUESTS` / `MEMT_EXPERIMENT_QUERY_COALESCE_TOKENS` | Release a coalesced batch at this many requests / input tokens; defaults 4 / 4096. |
 

@@ -12,6 +12,9 @@ def install_http(http_server, identity, *, dp_size):
         lambda: http_server.get_global_state().tokenizer_manager.memt_control,
         snapshot,
         dp_size=dp_size,
+        native_max_input_tokens=lambda: (
+            http_server.get_global_state().tokenizer_manager.max_req_input_len
+        ),
         native_stream_incremental=lambda: bool(
             http_server.get_global_state().tokenizer_manager.incremental_streaming_output
         ),

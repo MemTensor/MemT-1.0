@@ -40,12 +40,12 @@ class PreparedRequest:
     replay_base_slot: int | None = None
     base_has_memory: bool = False
     rewind_pending: bool = False
-    rewind_count: int = 0
 
 
 class WorkerSessions:
     def __init__(self, pool):
         self.pool = pool
+        self.commit_policy = commit_chunk_policy()
         self.transactions = {}
         self.requests = {}
         self.latest = {}
@@ -105,7 +105,7 @@ class WorkerSessions:
 
     def prepare(self, rid, transaction=None, *, receipt=None):
         request = MemoryRequest.from_rid(rid)
-        policy = commit_chunk_policy() if request.operation == "commit" else "atomic"
+        policy = self.commit_policy if request.operation == "commit" else "atomic"
         receipt = receipt or request.nonce
         self.require(request.session)
         if self.has_active_request(request.session):
@@ -165,7 +165,6 @@ class WorkerSessions:
             self._copy(record.replay_base_slot, record.slot)
             record.progress = 0
             record.rewind_pending = False
-            record.rewind_count += 1
             self.transactions[record.request.session].has_memory = (
                 record.base_has_memory
             )

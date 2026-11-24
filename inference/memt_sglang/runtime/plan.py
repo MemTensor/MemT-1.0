@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 
 from memt_sglang.protocol import MemoryRequest, is_memt_rid
-from memt_sglang.runtime.features import commit_chunk_policy
 
 # A tail policy keeps whole ordinary blocks and may fragment only the tail.
 # The block is the model's memory write-event size, not a scheduler constant:
@@ -69,7 +68,7 @@ class StepPlan:
     token_count: int
 
     @classmethod
-    def from_batch(cls, batch) -> "StepPlan":
+    def from_batch(cls, batch, *, commit_policy="atomic") -> "StepPlan":
         # fdebc938f7f4d16fe6b9f55dcd9a767cf0899ea1:
         # forward_batch_info.py:454,476-477,493; DP idle conversion:1273-1324.
         mode = batch.forward_mode
@@ -112,7 +111,7 @@ class StepPlan:
                     # The policy decides whether a split is legal; `atomic` keeps
                     # exactly the old guarantee, so its behaviour cannot change.
                     validate_commit_span(
-                        request, prefix, length, commit_chunk_policy()
+                        request, prefix, length, commit_policy
                     )
                 samples.append(Sample(request, offset, offset + length, prefix, decode))
             offset += length

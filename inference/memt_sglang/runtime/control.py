@@ -123,29 +123,36 @@ class WorkerControl:
 
     def _prepare(self, envelope):
         from memt_sglang.protocol import MemoryRequest
-        from memt_sglang.runtime.features import commit_chunk_policy
-        from memt_sglang.runtime.partial_scheduler import partial_swa_floor
+        from memt_sglang.runtime.partial_scheduler import (
+            partial_query_token_reserve,
+            partial_swa_floor,
+        )
         from memt_sglang.runtime.plan import commit_block_tokens
 
         request = MemoryRequest.from_rid(envelope["request_id"])
-        policy = commit_chunk_policy()
+        policy = self.sessions.commit_policy
         if request.operation == "commit" and policy != "atomic":
             # A parked fragment holds full logical KV credits for the whole
             # ingest, so refuse up front rather than stalling mid-commit.
-            reserve = int(os.environ.get("MEMT_PARTIAL_QUERY_TOKEN_RESERVE", "4096"))
-            needed = request.length + self.scheduler.page_size + reserve
+            reserve = partial_query_token_reserve(self.scheduler)
+            page = self.scheduler.page_size
+            needed = ((request.length + page - 1) // page + 1) * page + reserve
             full = self.scheduler.max_total_num_tokens
             swa = getattr(self.scheduler, "swa_tokens_per_layer", None)
             tree = self.scheduler.tree_cache
             # A tree without a window is not hybrid-SWA; asking it for one would
             # turn a legal commit into a TypeError inside the control channel.
             window = getattr(tree, "sliding_window_size", None)
+            requests = 1 + sum(
+                record.request.operation == "commit" and not record.complete
+                for record in self.sessions.requests.values()
+            )
             swa_needed = (
                 partial_swa_floor(
                     policy,
-                    1,
+                    requests,
                     window,
-                    self.scheduler.page_size,
+                    page,
                     reserve,
                     chunk_tokens=commit_block_tokens(),
                 )

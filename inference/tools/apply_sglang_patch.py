@@ -42,18 +42,21 @@ def main():
         parser.error("checkout must contain python/sglang")
 
     manifest = json.loads((root / "patches/manifest.json").read_text())
-    groups = sorted(PATCHES) if "all" in args.which else args.which
+    groups = sorted(PATCHES) if "all" in args.which else dict.fromkeys(args.which)
+    paths = []
     for group in groups:
         path = root / "patches" / PATCHES[group]
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         expected = manifest["patch_sha256"][PATCHES[group]]
         if digest != expected:
             parser.error(f"{path.name} does not match the manifest")
-        command = ["git", "-C", str(checkout), "apply"]
-        subprocess.run([*command, "--check", str(path)], check=True)
-        if args.apply:
-            subprocess.run([*command, str(path)], check=True)
-        print(f"{path.name}: {'applied' if args.apply else 'can be applied'}")
+        paths.append(str(path))
+    command = ["git", "-C", str(checkout), "apply"]
+    subprocess.run([*command, "--check", *paths], check=True)
+    if args.apply:
+        subprocess.run([*command, *paths], check=True)
+    for path in paths:
+        print(f"{Path(path).name}: {'applied' if args.apply else 'can be applied'}")
 
 
 if __name__ == "__main__":

@@ -40,7 +40,9 @@ class MemoryRuntime:
             else "retired"
             for rid in (forward_batch.rids or [])
         ]
-        plan = StepPlan.from_batch(batch)
+        plan = StepPlan.from_batch(
+            batch, commit_policy=self.worker_sessions.commit_policy
+        )
         # Before any layer writes: a retracted fragment restores its replay base
         # here, and a replayed or skipped fragment is refused before mutation.
         for sample in plan.samples:

@@ -54,6 +54,7 @@ class SessionService:
         dp_size,
         clock=monotonic,
         native_stream_incremental=None,
+        native_max_input_tokens=None,
     ):
         config = RuntimeConfig.from_hf_config(identity)
         self.channel = channel
@@ -66,9 +67,10 @@ class SessionService:
         self.commit_semantics_version = identity.get("execution", {}).get(
             "commit_semantics_version", "atomic-fresh-kv-v1"
         )
-        self.max_commit_tokens = identity.get(
+        self._max_commit_tokens = identity.get(
             "max_commit_tokens", self.max_prefill_tokens
         )
+        self.native_max_input_tokens = native_max_input_tokens or (lambda: None)
         self.chunk_tokens = identity["chunk_tokens"]
         self.sessions = {}
         self.clock = clock
@@ -76,6 +78,14 @@ class SessionService:
         self.epoch = uuid4().hex
         self.snapshot_identity = identity.get("snapshot_identity")
         self.memory_encoding = identity.get("memory_encoding")
+
+    @property
+    def max_commit_tokens(self):
+        # Pinned SGLang rejects lengths at or above max_req_input_len.
+        native_limit = self.native_max_input_tokens()
+        if native_limit is not None:
+            return min(self._max_commit_tokens, native_limit - 1)
+        return self._max_commit_tokens
 
     def capabilities(self):
         return {

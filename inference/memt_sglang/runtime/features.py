@@ -53,16 +53,12 @@ def candidate_slots_per_transaction():
     return 1 if commit_chunk_policy() == "atomic" else 2
 
 
-def partial_decode_quanta(*, environment=None):
-    """Decode steps granted after a prefill round that carried a commit fragment.
-
-    An operator fairness budget, not a tensor shape or a capacity limit: a parked
-    commit can otherwise re-enter admission immediately and starve decode.
-    """
+def partial_max_chunk_tokens(*, environment=None):
     environment = os.environ if environment is None else environment
-    value = environment.get("MEMT_PARTIAL_DECODE_QUANTA", "0")
+    name = "MEMT_EXPERIMENT_PARTIAL_MAX_CHUNK_TOKENS"
+    value = environment.get(name, "0")
     if not value.isdecimal():
-        raise ValueError("MEMT_PARTIAL_DECODE_QUANTA must be a nonnegative integer")
+        raise ValueError(f"{name} must be a nonnegative integer")
     return int(value)
 
 
@@ -331,15 +327,22 @@ def validate_query_chunks(args, *, chunk_tokens=None):
                 "Partial commit requires a positive native token budget; the "
                 f"value here is {chunk!r} after the DP-attention division"
             )
+        maximum = partial_max_chunk_tokens()
+        if policy == "tail" and 0 < maximum < chunk_tokens:
+            raise ValueError(
+                "MEMT_EXPERIMENT_PARTIAL_MAX_CHUNK_TOKENS must fit a full "
+                f"{chunk_tokens}-token write event with tail policy"
+            )
         if any(overlap_phases()) or not args.disable_overlap_schedule:
             raise ValueError("Partial commit requires serialized scheduler execution")
         if args.enable_dynamic_chunking or args.schedule_policy != "fcfs":
             raise ValueError("MemT partial commit uses its own FCFS chunk admission")
-        return
-    if type(chunk) is int and chunk == -1:
+    elif type(chunk) is int and chunk == -1:
         return
     if type(chunk) is not int or chunk <= 0 or not enabled("QUERY_CHUNKS"):
-        raise ValueError("Query chunking requires QUERY_CHUNKS=1 and a positive budget")
+        raise ValueError(
+            "Query chunking requires MEMT_EXPERIMENT_QUERY_CHUNKS=1 and a positive budget"
+        )
     page = getattr(args, "page_size", None)
     # server_args.py:7639-7645 asserts chunked_prefill_size % page_size == 0, and
     # DP attention divides the operator's value by dp_size first
@@ -380,6 +383,7 @@ def execution_identity(args):
     from .query_coalescing import config_from_env
 
     coalescing = config_from_env()
+    policy = commit_chunk_policy()
     result = dict(
         graph_backends=backends,
         # A memory decode graph is not a single switch: it implies a reader, a
@@ -400,19 +404,17 @@ def execution_identity(args):
         commit_plan_cache=enabled("COMMIT_PLAN_CACHE"),
         padded_decode_query=enabled("PADDED_DECODE_QUERY"),
         require_native_kv_capacity=enabled("REQUIRE_NATIVE_KV_CAPACITY"),
-        commit_chunk_policy=commit_chunk_policy(),
+        commit_chunk_policy=policy,
         # Atomic and fragmented commits do not promise the same state: a
         # fragment boundary that is not a native write-event boundary splits the
         # decay segmentation, so the version has to travel with the identity.
         commit_semantics_version=(
             "atomic-fresh-kv-v1"
-            if commit_chunk_policy() == "atomic"
+            if policy == "atomic"
             else "partial-continuous-kv-private-fragment-read-v1"
         ),
         candidate_slots_per_transaction=candidate_slots_per_transaction(),
-        partial_decode_quanta=partial_decode_quanta(),
-        partial_query_first=os.environ.get("MEMT_PARTIAL_QUERY_FIRST", "0") == "1",
-        partial_native_reference=enabled("PARTIAL_NATIVE_REFERENCE"),
+        partial_max_chunk_tokens=partial_max_chunk_tokens(),
         prefill_overlap=prefill,
         decode_overlap=decode,
         query_coalescing=asdict(coalescing) if coalescing else None,
