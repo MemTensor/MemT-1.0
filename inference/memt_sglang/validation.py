@@ -127,6 +127,28 @@ def _validate_query_coalescing_layout(args, model):
         )
 
 
+def _validate_rocm_shared_experts(args, model):
+    """Refuse Nano on ROCm unless SGLang keeps the shared expert unfused.
+
+    With aiter, SGLang 0.5.16 serves the Qwen3.5-MoE shared expert as an extra
+    fused MoE slot, but the text-only Qwen3_5MoeForCausalLM loader that Nano
+    wraps has no shared_expert -> experts.{num_experts} remap. Every
+    shared-expert weight is then skipped with only a warning and the server
+    still starts. Fixed upstream in sgl-project/sglang#40754 (v0.5.21); CUDA
+    never fuses this shared expert.
+    """
+    if model != "memt-nano" or args.disable_shared_experts_fusion:
+        return
+    import torch
+
+    if torch.version.hip is not None:
+        raise ValueError(
+            "MemT-1.0-Nano on ROCm requires --disable-shared-experts-fusion: "
+            "SGLang 0.5.16 otherwise skips every shared-expert weight at load "
+            "(sgl-project/sglang#40754)"
+        )
+
+
 def validate_server_args(
     args,
     model,
@@ -142,6 +164,7 @@ def validate_server_args(
     # SGLang consumes --config before constructing ServerArgs; it is not a field.
     if config_file is not None:
         raise ValueError("MemT does not support --config merging")
+    _validate_rocm_shared_experts(args, model)
     from memt_sglang.runtime.features import (
         validate_graphs,
         validate_overlap,
