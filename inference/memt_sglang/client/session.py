@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field
 
+from memt_sglang._compat import add_note
 from memt_sglang.client.chat_format import text, token_ids
 from memt_sglang.client.native import DEFAULT_MAX_NEW_TOKENS, MemTClientError
 from memt_sglang.protocol import TransactionStatus
@@ -79,7 +80,7 @@ class MemTSession:
                 try:
                     self.close()
                 except Exception as cleanup:
-                    error.add_note(f"Session cleanup also failed: {cleanup}")
+                    add_note(error, f"Session cleanup also failed: {cleanup}")
                 raise
 
     @property
@@ -500,4 +501,4 @@ class MemTSession:
         except Exception as cleanup:
             if exc is None:
                 raise
-            exc.add_note(f"Session cleanup also failed: {cleanup}")
+            add_note(exc, f"Session cleanup also failed: {cleanup}")

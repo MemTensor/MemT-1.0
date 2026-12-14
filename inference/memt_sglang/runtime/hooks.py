@@ -8,12 +8,12 @@ only install_sglang_hooks() and the worker measurements import SGLang.
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from functools import wraps
 
 import torch
 
 from memt_sglang import require_sglang
+from memt_sglang._compat import StrEnum
 from memt_sglang.runtime.config import RuntimeConfig
 from memt_sglang.runtime.executor import MemoryRuntime
 from memt_sglang.runtime.state import StatePool, state_bytes_per_session
