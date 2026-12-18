@@ -9,6 +9,7 @@ import json
 import os
 from uuid import uuid4
 
+from memt_sglang._compat import wait_for
 from memt_sglang.protocol import (
     SNAPSHOT_FORMAT,
     CapacityError,
@@ -41,8 +42,7 @@ class ControlChannel:
         try:
             self.manager.auto_create_handle_loop()
             self.manager._dispatch_to_scheduler(GetInternalStateReq(rid=rid))
-            async with asyncio.timeout(self.timeout):
-                result = await future
+            result = await wait_for(future, self.timeout)
             if not result["ok"]:
                 # The worker reports type(error).__name__ (hooks.py). Anything
                 # not named here collapses to SessionError, which silently

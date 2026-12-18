@@ -72,7 +72,7 @@ The examples below serve MemT-1.0-Nano with SGLang and use the `memt_sglang` Pyt
 
 ### Installation
 
-On a Linux server with NVIDIA CUDA and Python 3.11 or newer, install from the repository's `inference` directory:
+On a Linux server with NVIDIA CUDA and Python 3.11 or newer, install from the repository's `inference` directory. Python 3.10 and AMD ROCm are supported on a best-effort basis; see [AMD ROCm](inference/README.md#amd-rocm-best-effort).
 
 ```bash
 cd inference
