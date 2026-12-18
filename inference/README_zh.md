@@ -70,6 +70,8 @@ MemT-1.0-Nano 已在 AMD Instinct MI355X 上使用 `lmsysorg/sglang:v0.5.16-rocm
 - 启动 Nano 时加上 `--disable-shared-experts-fusion`。否则在 ROCm 上，SGLang 0.5.16 加载时会跳过 Nano 骨干的全部 shared-expert 权重（[sgl-project/sglang#40754](https://github.com/sgl-project/sglang/pull/40754)）；缺少该参数时 launcher 会拒绝启动。
 - 将 `ROCR_VISIBLE_DEVICES`、`HIP_VISIBLE_DEVICES` 和 `CUDA_VISIBLE_DEVICES` 设为相同的 GPU。
 - Flash 和 Pro 未在 ROCm 上测试。
+- 此路径仅在 MI355X 上以 eager 模式做过冒烟测试，尚未与 CUDA 基线比较数值一致性或做基准评测。
+- 镜像自带的 torch 2.9.1 不支持 `MEMT_EXPERIMENT_NANO_COMPILE`。
 
 ```bash
 sh start_memt_nano.sh /path/to/MemT-1.0-Nano --disable-shared-experts-fusion
