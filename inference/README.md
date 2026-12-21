@@ -21,7 +21,7 @@ The scripts provide one runnable starting configuration. They have not been deep
 
 ## Installation
 
-Server deployment requires Linux, NVIDIA CUDA and Python 3.11 or newer. In your selected environment, install from this directory:
+Server deployment requires Linux, NVIDIA CUDA and Python 3.11 or newer; this is the tested baseline. Python 3.10 and AMD ROCm are supported on a best-effort basis, see [AMD ROCm (best effort)](#amd-rocm-best-effort). In your selected environment, install from this directory:
 
 ```bash
 uv pip install '.[server]'
@@ -65,6 +65,21 @@ Model weights and tokenizer assets are distributed through Hugging Face:
 
 - MemT-1.0-Nano: <https://huggingface.co/MemTensor/MemT-1.0-Nano>
 - MemT-1.0-Flash: <https://huggingface.co/MemTensor/MemT-1.0-Flash>
+
+### AMD ROCm (best effort)
+
+MemT-1.0-Nano has been run on AMD Instinct MI355X with the `lmsysorg/sglang:v0.5.16-rocm720-mi35x` image, which ships Python 3.10. This path is community-reported and not part of the tested baseline:
+
+- Put this directory on `PYTHONPATH` instead of installing the `server` extra, which pins CUDA wheels.
+- Start Nano with `--disable-shared-experts-fusion`. On ROCm, SGLang 0.5.16 otherwise skips every shared-expert weight of the Nano backbone while loading ([sgl-project/sglang#40754](https://github.com/sgl-project/sglang/pull/40754)); the launcher refuses to start without the flag.
+- Set `ROCR_VISIBLE_DEVICES`, `HIP_VISIBLE_DEVICES` and `CUDA_VISIBLE_DEVICES` to the same GPUs.
+- Flash and Pro are untested on ROCm.
+- This path has only been smoke-tested in eager mode on MI355X. Numerical parity and benchmark results against the CUDA baseline have not been evaluated yet.
+- `MEMT_EXPERIMENT_NANO_COMPILE` is not supported with the image's torch 2.9.1.
+
+```bash
+sh start_memt_nano.sh /path/to/MemT-1.0-Nano --disable-shared-experts-fusion
+```
 
 ## Start a server
 

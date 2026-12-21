@@ -6,6 +6,7 @@ import urllib.request
 from contextlib import contextmanager
 from uuid import uuid4
 
+from memt_sglang._compat import add_note
 from memt_sglang.client.chat_format import chunks, token_ids
 from memt_sglang.protocol import (
     HTTP_PROTOCOL,
@@ -162,7 +163,7 @@ class NativeClient:
                 self.control(session, "release", lease=token)
             except Exception as cleanup:
                 self._unreleased[session] = token
-                error.add_note(f"Lease cleanup also failed: {cleanup}")
+                add_note(error, f"Lease cleanup also failed: {cleanup}")
             raise
         else:
             try:

@@ -21,7 +21,7 @@
 
 ## 安装
 
-服务端部署需要 Linux、NVIDIA CUDA 和 Python 3.11 或更新版本。在选定的环境中，从本目录安装：
+服务端部署需要 Linux、NVIDIA CUDA 和 Python 3.11 或更新版本，这是经过测试的基线。Python 3.10 和 AMD ROCm 为尽力支持，见 [AMD ROCm（尽力支持）](#amd-rocm尽力支持)。在选定的环境中，从本目录安装：
 
 ```bash
 uv pip install '.[server]'
@@ -61,6 +61,21 @@ python tools/apply_sglang_patch.py /path/to/sglang stable-topk dsv4-numerics --a
 
 - MemT-1.0-Nano：<https://huggingface.co/MemTensor/MemT-1.0-Nano>
 - MemT-1.0-Flash：<https://huggingface.co/MemTensor/MemT-1.0-Flash>
+
+### AMD ROCm（尽力支持）
+
+MemT-1.0-Nano 已在 AMD Instinct MI355X 上使用 `lmsysorg/sglang:v0.5.16-rocm720-mi35x` 镜像运行，该镜像自带 Python 3.10。此路径由社区反馈，不属于经过测试的基线：
+
+- 将本目录加入 `PYTHONPATH`，不要安装 `server` 可选依赖，因为它固定了 CUDA wheel。
+- 启动 Nano 时加上 `--disable-shared-experts-fusion`。否则在 ROCm 上，SGLang 0.5.16 加载时会跳过 Nano 骨干的全部 shared-expert 权重（[sgl-project/sglang#40754](https://github.com/sgl-project/sglang/pull/40754)）；缺少该参数时 launcher 会拒绝启动。
+- 将 `ROCR_VISIBLE_DEVICES`、`HIP_VISIBLE_DEVICES` 和 `CUDA_VISIBLE_DEVICES` 设为相同的 GPU。
+- Flash 和 Pro 未在 ROCm 上测试。
+- 此路径仅在 MI355X 上以 eager 模式做过冒烟测试，尚未与 CUDA 基线比较数值一致性或做基准评测。
+- 镜像自带的 torch 2.9.1 不支持 `MEMT_EXPERIMENT_NANO_COMPILE`。
+
+```bash
+sh start_memt_nano.sh /path/to/MemT-1.0-Nano --disable-shared-experts-fusion
+```
 
 ## 启动服务
 

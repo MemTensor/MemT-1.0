@@ -71,7 +71,7 @@ MemT-1.0 提出了一种智能体框架，用于在长程编程任务中复用�
 
 ### 安装
 
-在配有 NVIDIA CUDA 的 Linux 服务器上，使用 Python 3.11 或更高版本，从仓库的 `inference` 目录安装：
+在配有 NVIDIA CUDA 的 Linux 服务器上，使用 Python 3.11 或更高版本，从仓库的 `inference` 目录安装。Python 3.10 和 AMD ROCm 为尽力支持，见 [AMD ROCm](inference/README_zh.md#amd-rocm尽力支持)。
 
 ```bash
 cd inference

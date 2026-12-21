@@ -1,6 +1,6 @@
 """Session lifecycle errors and acknowledgement states shared with clients."""
 
-from enum import StrEnum
+from memt_sglang._compat import StrEnum
 
 
 class SessionError(RuntimeError):
