@@ -2,7 +2,7 @@
 #
 # Adapted from flash-linear-attention 0.5.2 (MIT). The original license is in
 # memt_sglang/_vendor/fla/FLA_LICENSE; MemT modifications are licensed under
-# PolyForm Noncommercial 1.0.0 (see LICENSE).
+# Apache-2.0 (see LICENSE).
 
 """WY operands without materializing a channel-wise unit erase gate."""
 

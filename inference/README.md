@@ -541,12 +541,12 @@ Metadata contains `format=memt-memory-v1` and `identity=<HF Session identity>`. 
 
 ## Licensing
 
-Original package code is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Bundled third-party code retains its original license and copyright notices:
+Original package code is licensed under the [Apache License 2.0](LICENSE). Bundled third-party code retains its original license and copyright notices:
 
 | Component | License |
 | --- | --- |
-| MemT SGLang integration, client and Nano / Flash / Pro memory implementations | [PolyForm Noncommercial 1.0.0](LICENSE) |
-| Flash memory kernels adapted from flash-linear-attention (`memt_sglang/models/deepseek/ops/_triton/intra.py`, `wy.py`) | Original FLA code: [MIT](memt_sglang/_vendor/fla/FLA_LICENSE); MemT modifications: [PolyForm Noncommercial 1.0.0](LICENSE). |
+| MemT SGLang integration, client and Nano / Flash / Pro memory implementations | [Apache-2.0](LICENSE) |
+| Flash memory kernels adapted from flash-linear-attention (`memt_sglang/models/deepseek/ops/_triton/intra.py`, `wy.py`) | Original FLA code: [MIT](memt_sglang/_vendor/fla/FLA_LICENSE); MemT modifications: [Apache-2.0](LICENSE). |
 | Vendored flash-linear-attention 0.5.2 subset (`memt_sglang/_vendor/fla`) | [MIT](memt_sglang/_vendor/fla/FLA_LICENSE), copyright 2023–2026 Songlin Yang, Yu Zhang and Zhiyuan Li. |
 
 SGLang, PyTorch, Transformers, FlashInfer and sglang-kernel are installed dependencies governed by their own licenses. Model weights, tokenizer assets and chat templates are distributed separately under the terms provided with those releases. The repository's paper license does not apply to this software package.
