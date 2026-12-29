@@ -19,6 +19,8 @@
 </div>
 
 > 🚀🚀 **We are happy to announce the release of MemT-1.0-Pro [MemT × NVIDIA]!**
+>
+> The [MemT inference code](inference/README.md#licensing) is now available under the [Apache License 2.0](inference/LICENSE).
 
 ## **Overview**
 

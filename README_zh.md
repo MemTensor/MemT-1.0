@@ -19,6 +19,8 @@
 </div>
 
 > 🚀🚀 **我们很高兴宣布 MemT-1.0-Pro [MemT × NVIDIA] 正式发布！**
+>
+> [MemT 推理代码](inference/README_zh.md#许可证)现已改用 [Apache License 2.0](inference/LICENSE)。
 
 <a id="overview"></a>
 ## 💡 概述
