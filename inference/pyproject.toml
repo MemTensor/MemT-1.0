@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "MemT session memory extensions for SGLang 0.5.16"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "LicenseRef-PolyForm-Noncommercial-1.0.0 AND MIT"
+license = "Apache-2.0 AND MIT"
 license-files = ["LICENSE", "memt_sglang/_vendor/fla/FLA_LICENSE"]
 dependencies = []
 

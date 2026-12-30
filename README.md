@@ -19,6 +19,8 @@
 </div>
 
 > 🚀🚀 **We are happy to announce the release of MemT-1.0-Pro [MemT × NVIDIA]!**
+>
+> The [MemT inference code](inference/README.md#licensing) is now available under the [Apache License 2.0](inference/LICENSE).
 
 ## **Overview**
 
@@ -214,11 +216,9 @@ For the MemT-1.0 technical report:
 This project uses separate licenses for the paper and the repository software:
 
 - **Paper:** The technical report and original paper materials are licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](LICENSE-PAPER).
-- **Repository software:** Original source code in this repository, including the SGLang integration, is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+- **Repository software:** Original source code in this repository, including the SGLang integration, is licensed under the [Apache License 2.0](LICENSE).
 
 Bundled third-party components retain their own licenses. The SGLang integration includes flash-linear-attention code under MIT; see the [component license table](inference/README.md#licensing).
-
-Commercial use of the repository software is not permitted under the PolyForm Noncommercial License. For commercial licensing inquiries, please contact the authors.
 
 Unless explicitly stated otherwise, model weights, datasets, benchmark assets, trademarks, and third-party materials are not covered by the licenses above. Their applicable terms will be provided with the corresponding releases.
 

@@ -532,12 +532,12 @@ Checkpoint 的 `config.json` 用以下字段标识模型：
 
 ## 许可证
 
-本包原创代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。随包提供的第三方代码保留原有许可证和版权声明：
+本包原创代码采用 [Apache License 2.0](LICENSE)。随包提供的第三方代码保留原有许可证和版权声明：
 
 | 组件 | 许可证 |
 | --- | --- |
-| MemT SGLang 集成、客户端以及 Nano / Flash / Pro 记忆实现 | [PolyForm Noncommercial 1.0.0](LICENSE) |
-| 基于 flash-linear-attention 修改的 Flash 记忆 kernel（`memt_sglang/models/deepseek/ops/_triton/intra.py`、`wy.py`） | FLA 原始代码：[MIT](memt_sglang/_vendor/fla/FLA_LICENSE)；MemT 的修改部分：[PolyForm Noncommercial 1.0.0](LICENSE)。 |
+| MemT SGLang 集成、客户端以及 Nano / Flash / Pro 记忆实现 | [Apache-2.0](LICENSE) |
+| 基于 flash-linear-attention 修改的 Flash 记忆 kernel（`memt_sglang/models/deepseek/ops/_triton/intra.py`、`wy.py`） | FLA 原始代码：[MIT](memt_sglang/_vendor/fla/FLA_LICENSE)；MemT 的修改部分：[Apache-2.0](LICENSE)。 |
 | 随包提供的 flash-linear-attention 0.5.2 源码子集（`memt_sglang/_vendor/fla`） | [MIT](memt_sglang/_vendor/fla/FLA_LICENSE)，版权归 2023–2026 Songlin Yang、Yu Zhang 和 Zhiyuan Li 所有。 |
 
 SGLang、PyTorch、Transformers、FlashInfer 和 sglang-kernel 为安装依赖，遵循各自的许可证。模型权重、tokenizer 文件和 chat template 单独分发，遵循相应发布物提供的条款。仓库的论文许可证不适用于本软件包。
